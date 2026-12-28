@@ -5,7 +5,7 @@ NIX_XD_ROOT ?= ../nix.xd
 PROVIDER ?= podman
 SCOPE ?= roblo-xd
 FLAKE ?= $(CURDIR)
-TARGET ?=#packages.$(shell nix eval --raw --expr builtins.currentSystem).container
+TARGET ?=\\#packages.$(shell nix eval --raw --expr builtins.currentSystem).container
 IMAGE ?= localhost/roblo.xd-dev:arm64
 PORT ?= 34872
 
@@ -20,9 +20,6 @@ help:
 
 image:
 	@$(MAKE) -C "$(NIX_XD_ROOT)" build PROVIDER="$(PROVIDER)" SCOPE="$(SCOPE)" FLAKE="$(FLAKE)" TARGET="$(TARGET)"
-
-image-load:
-	@$(MAKE) -C "$(NIX_XD_ROOT)" export PROVIDER="$(PROVIDER)" SCOPE="$(SCOPE)" FLAKE="$(FLAKE)" TARGET="$(TARGET)" IMAGE="$(IMAGE)"
 
 run:
 	@podman run --rm -it --name "$(SCOPE)" -p "$(PORT):$(PORT)" -v "$(CURDIR):/workspace:Z" "$(IMAGE)" bash
