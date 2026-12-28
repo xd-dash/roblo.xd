@@ -1,31 +1,39 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-NIX_XD_ROOT ?= ../nix.xd
-PROVIDER ?= podman
-SCOPE ?= roblo-xd
-FLAKE ?= $(CURDIR)
-TARGET ?=\\#packages.$(shell nix eval --raw --expr builtins.currentSystem).container
 IMAGE ?= localhost/roblo.xd-dev:arm64
+CONTAINER ?= roblo-xd
 PORT ?= 34872
+PROJECT ?= default.project.json
 
-.PHONY: help image image-load run stop clean
+.PHONY: help build run shell serve stop clean
 
 help:
 	@printf '%s\n' \
-	  'make image       Build the immutable Roblox toolchain through nix.xd' \
-	  'make image-load  Load the resulting image into Podman' \
-	  'make run         Mount this project and run the toolchain container' \
-	  'make stop        Stop the development container'
+	  'make build   Build the immutable toolchain image' \
+	  'make run     Mount this checkout and open the container shell' \
+	  'make shell   Open a shell with the checkout mounted' \
+	  'make serve   Mount the checkout and serve it through Rojo' \
+	  'make stop    Stop the development container'
 
-image:
-	@$(MAKE) -C "$(NIX_XD_ROOT)" build PROVIDER="$(PROVIDER)" SCOPE="$(SCOPE)" FLAKE="$(FLAKE)" TARGET="$(TARGET)"
+build:
+	@podman build --platform linux/arm64 -t "$(IMAGE)" -f Containerfile .
 
-run:
-	@podman run --rm -it --name "$(SCOPE)" -p "$(PORT):$(PORT)" -v "$(CURDIR):/workspace:Z" "$(IMAGE)" bash
+run shell:
+	@podman run --rm -it --name "$(CONTAINER)" \
+	  -p "$(PORT):$(PORT)" \
+	  -v "$(CURDIR):/workspace:Z" \
+	  "$(IMAGE)" bash
+
+serve:
+	@podman run --rm -it --name "$(CONTAINER)" \
+	  -p "$(PORT):$(PORT)" \
+	  -v "$(CURDIR):/workspace:Z" \
+	  "$(IMAGE)" \
+	  bash -lc 'wally install && rojo serve "$(PROJECT)" --address 0.0.0.0 --port "$(PORT)"'
 
 stop:
-	@podman stop "$(SCOPE)" 2>/dev/null || true
+	@podman stop "$(CONTAINER)" 2>/dev/null || true
 
 clean:
-	@podman rm -f "$(SCOPE)" 2>/dev/null || true
+	@podman rm -f "$(CONTAINER)" 2>/dev/null || true
