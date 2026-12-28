@@ -11,7 +11,7 @@
           pkgs = import nixpkgs { inherit system; config.allowUnfree = false; };
           runtime = with pkgs; [ bashInteractive cacert coreutils curl git jq unzip glibc patchelf ];
           entrypoint = pkgs.writeShellScriptBin "roblo-entrypoint" (builtins.readFile ./bin/roblo-entrypoint);
-          image = pkgs.dockerTools.buildLayeredImage {
+          image = pkgs.dockerTools.buildImage {
             name = "localhost/roblo.xd-rokit-base";
             tag = if system == "aarch64-linux" then "arm64" else "x86_64";
             contents = runtime ++ [ entrypoint ];
