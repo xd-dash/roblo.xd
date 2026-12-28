@@ -9,7 +9,7 @@
       packages = eachSystem (system:
         let
           pkgs = import nixpkgs { inherit system; config.allowUnfree = false; };
-          runtime = with pkgs; [ bashInteractive cacert coreutils curl git jq unzip glibc patchelf ];
+          runtime = with pkgs; [ bashInteractive cacert coreutils curl git jq unzip glibc patchelf findutils ];
           entrypoint = pkgs.writeShellScriptBin "roblo-entrypoint" (builtins.readFile ./bin/roblo-entrypoint);
           image = pkgs.dockerTools.streamLayeredImage {
             name = "localhost/roblo.xd-rokit-base";
