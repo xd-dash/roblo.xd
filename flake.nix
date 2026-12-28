@@ -18,7 +18,7 @@
             config = {
               WorkingDir = "/workspace";
               Entrypoint = [ "/bin/roblo-entrypoint" ];
-              Env = [ "HOME=/workspace" "ROKIT_VERSION=1.2.0" "PATH=/workspace/.rokit/bin:/workspace/.local/bin:/bin:/usr/bin" ];
+              Env = [ "HOME=/workspace" "SSL_CERT_FILE=/etc/ssl/certs/ca-bundle.crt" "ROKIT_VERSION=1.2.0" "PATH=/workspace/.rokit/bin:/workspace/.local/bin:/bin:/usr/bin" ];
             };
           };
         in { container = image; default = image; });
