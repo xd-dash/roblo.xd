@@ -12,7 +12,7 @@
           runtime = with pkgs; [ bashInteractive cacert coreutils curl git jq unzip glibc patchelf ];
           entrypoint = pkgs.writeShellScriptBin "roblo-entrypoint" (builtins.readFile ./bin/roblo-entrypoint);
           image = pkgs.dockerTools.buildLayeredImage {
-            name = "localhost/roblo.xd-dev";
+            name = "localhost/roblo.xd-rokit-base";
             tag = if system == "aarch64-linux" then "arm64" else "x86_64";
             contents = runtime ++ [ entrypoint ];
             config = {
@@ -21,7 +21,7 @@
               Env = [ "HOME=/workspace" "SSL_CERT_FILE=/etc/ssl/certs/ca-bundle.crt" "ROKIT_VERSION=1.2.0" "ROKIT_INTERPRETER=${pkgs.glibc}/lib/ld-linux-aarch64.so.1" "ROKIT_RPATH=${pkgs.glibc}/lib" "PATH=/workspace/.rokit/bin:/workspace/.local/bin:/bin:/usr/bin" ];
             };
           };
-        in { container = image; default = image; });
+        in { rokit-base = image; container = image; default = image; });
       checks = eachSystem (system: { container = self.packages.${system}.container; });
     };
 }
