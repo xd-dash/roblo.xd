@@ -8,7 +8,9 @@ export PATH="/workspace/.rokit/bin:/workspace/.local/bin:/bin:/usr/bin:${PATH:-}
 ROKIT="${HOME}/.rokit/bin/rokit"
 if [[ ! -x "$ROKIT" ]]; then
   mkdir -p "${HOME}/.rokit/bin"
-  archive="/tmp/rokit-${ROKIT_VERSION}.zip"
+  cache="${HOME}/.cache/rokit"
+  mkdir -p "$cache"
+  archive="$cache/rokit-${ROKIT_VERSION}.zip"
   url="https://github.com/rojo-rbx/rokit/releases/download/v${ROKIT_VERSION}/rokit-${ROKIT_VERSION}-linux-aarch64.zip"
   curl --fail --location --silent --show-error "$url" --output "$archive"
   unzip -qo "$archive" -d "${HOME}/.rokit/bin"
