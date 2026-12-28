@@ -1,7 +1,7 @@
 FROM debian:bookworm-slim
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl git jq bash \
+    && apt-get install -y --no-install-recommends ca-certificates curl git jq bash unzip \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 1000 roblox
 
