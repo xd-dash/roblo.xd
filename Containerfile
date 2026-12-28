@@ -12,6 +12,6 @@ ENV PATH=/home/roblox/.rokit/bin:/home/roblox/.local/bin:$PATH
 
 RUN curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
 COPY --chown=roblox:roblox toolchain/rokit.toml /tmp/rokit.toml
-RUN cd /tmp && rokit install --no-trust-prompts
+RUN cd /tmp && rokit install --no-trust-check
 
 ENTRYPOINT ["bash"]
