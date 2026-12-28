@@ -6,6 +6,7 @@ CONTAINER ?= roblo-xd
 PORT ?= 34872
 PROJECT ?= default.project.json
 LOG_DIR ?= $(HOME)/.logs/nix.xd
+LOG_CMD = LOG_DIR="$(LOG_DIR)" bash bin/roblo-xd-log
 
 .PHONY: help run shell serve fmt lint ci stop clean
 
@@ -19,34 +20,34 @@ help:
 	  'make ci        Run project checks' \
 	  'make stop      Stop the development container'
 
-run shell:
-	@podman run --rm -it --name "$(CONTAINER)" \
+run:
+	@$(LOG_CMD) roblo-run podman run --rm -it --name "$(CONTAINER)" \
 	  -p "$(PORT):$(PORT)" \
 	  -v "$(CURDIR):/workspace:Z" \
 	  "$(IMAGE)" -l
 
+shell:
+	@$(LOG_CMD) roblo-shell podman run --rm -it --name "$(CONTAINER)" \
+	  -v "$(CURDIR):/workspace:Z" \
+	  "$(IMAGE)" -l
+
 serve:
-	@mkdir -p "$(LOG_DIR)"
-	@stamp="$$(date -u +%Y%m%dT%H%M%SZ)"; \
-	 log="$(LOG_DIR)/roblo-serve-$$stamp.log"; \
-	 set -o pipefail; \
-	 podman run --rm -it --name "$(CONTAINER)" \
-	   -p "$(PORT):$(PORT)" \
-	   -v "$(CURDIR):/workspace:Z" \
-	   "$(IMAGE)" -lc 'wally install && rojo serve "$(PROJECT)" --address 0.0.0.0 --port "$(PORT)"' \
-	   2>&1 | tee "$$log"; \
-	 status=$$?; echo "Log: $$log"; exit $$status
+	@$(LOG_CMD) roblo-serve podman run --rm -it --name "$(CONTAINER)" \
+	  -p "$(PORT):$(PORT)" \
+	  -v "$(CURDIR):/workspace:Z" \
+	  "$(IMAGE)" -lc 'wally install && rojo serve "$(PROJECT)" --address 0.0.0.0 --port "$(PORT)"'
 
 fmt:
-	@podman run --rm -i -v "$(CURDIR):/workspace:Z" "$(IMAGE)" -lc 'stylua src'
+	@$(LOG_CMD) roblo-fmt podman run --rm -i -v "$(CURDIR):/workspace:Z" "$(IMAGE)" -lc 'stylua src'
 
 lint:
-	@podman run --rm -i -v "$(CURDIR):/workspace:Z" "$(IMAGE)" -lc 'selene src'
+	@$(LOG_CMD) roblo-lint podman run --rm -i -v "$(CURDIR):/workspace:Z" "$(IMAGE)" -lc 'selene src'
 
-ci: lint
+ci:
+	@$(LOG_CMD) roblo-ci bash -c '$(MAKE) --no-print-directory lint'
 
 stop:
-	@podman stop "$(CONTAINER)" 2>/dev/null || true
+	@$(LOG_CMD) roblo-stop podman stop "$(CONTAINER)"
 
 clean:
-	@podman rm -f "$(CONTAINER)" 2>/dev/null || true
+	@$(LOG_CMD) roblo-clean podman rm -f "$(CONTAINER)"
