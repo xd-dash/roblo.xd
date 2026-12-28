@@ -1,0 +1,7 @@
+services:
+  roblox-dev:
+    build: { context: ., dockerfile: Containerfile }
+    working_dir: /workspace
+    volumes: [.:/workspace:Z]
+    ports: ["34872:34872"]
+    command: [bash, -lc, "rokit install && wally install && rojo serve default.project.json --address 0.0.0.0 --port 34872"]
