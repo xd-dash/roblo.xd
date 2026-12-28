@@ -28,4 +28,7 @@ if [[ -f /workspace/rokit.toml ]]; then
   "$ROKIT" install --no-trust-check
   while IFS= read -r -d "" tool; do patch_tool "$tool"; done < <(find /workspace/.rokit/bin -type f -perm -111 -print0)
 fi
+if [[ "${1:-}" == -* ]]; then
+  exec /bin/bash "$@"
+fi
 exec "$@"
