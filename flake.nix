@@ -9,7 +9,7 @@
       packages = eachSystem (system:
         let
           pkgs = import nixpkgs { inherit system; config.allowUnfree = false; };
-          runtime = with pkgs; [ bashInteractive cacert coreutils curl git jq unzip ];
+          runtime = with pkgs; [ bashInteractive cacert coreutils curl git jq unzip glibc patchelf ];
           entrypoint = pkgs.writeShellScriptBin "roblo-entrypoint" (builtins.readFile ./bin/roblo-entrypoint);
           image = pkgs.dockerTools.buildLayeredImage {
             name = "localhost/roblo.xd-dev";
@@ -18,7 +18,7 @@
             config = {
               WorkingDir = "/workspace";
               Entrypoint = [ "/bin/roblo-entrypoint" ];
-              Env = [ "HOME=/workspace" "SSL_CERT_FILE=/etc/ssl/certs/ca-bundle.crt" "ROKIT_VERSION=1.2.0" "PATH=/workspace/.rokit/bin:/workspace/.local/bin:/bin:/usr/bin" ];
+              Env = [ "HOME=/workspace" "SSL_CERT_FILE=/etc/ssl/certs/ca-bundle.crt" "ROKIT_VERSION=1.2.0" "ROKIT_INTERPRETER=${pkgs.glibc}/lib/ld-linux-aarch64.so.1" "ROKIT_RPATH=${pkgs.glibc}/lib" "PATH=/workspace/.rokit/bin:/workspace/.local/bin:/bin:/usr/bin" ];
             };
           };
         in { container = image; default = image; });
