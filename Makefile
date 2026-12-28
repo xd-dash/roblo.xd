@@ -17,14 +17,15 @@ help:
 	  'make stop    Stop the development container'
 
 build:
-	@mkdir -p "$(LOG_DIR)"
-	@stamp="$$(date -u +%Y%m%dT%H%M%SZ)"; \
-	 log="$(LOG_DIR)/roblo-build-$$stamp.log"; \
+	@log_dir="${LOG_DIR:-${HOME:?}/.logs/nix.xd}"; \
+	 mkdir -p "$log_dir"; \
+	 stamp="$(date -u +%Y%m%dT%H%M%SZ)"; \
+	 log="$log_dir/roblo-build-$stamp.log"; \
 	 set -o pipefail; \
-	 podman build --platform linux/arm64 -t "$(IMAGE)" -f Containerfile . 2>&1 | tee "$$log"; \
-	 status=$$?; \
-	 echo "Log: $$log"; \
-	 exit $$status
+	 podman build --platform linux/arm64 -t "$(IMAGE)" -f Containerfile . 2>&1 | tee "$log"; \
+	 status=$?; \
+	 echo "Log: $log"; \
+	 exit $status
 
 run shell:
 	@podman run --rm -it --name "$(CONTAINER)" \
