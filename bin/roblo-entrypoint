@@ -16,8 +16,16 @@ if [[ ! -x "$ROKIT" ]]; then
   unzip -qo "$archive" -d "${HOME}/.rokit/bin"
   chmod +x "$ROKIT"
 fi
+
+patch_tool() {
+  local tool="$1"
+  [[ -x "$tool" ]] || return 0
+  patchelf --set-interpreter "$ROKIT_INTERPRETER" --set-rpath "$ROKIT_RPATH" "$tool" 2>/dev/null || true
+}
+patch_tool "$ROKIT"
 if [[ -f /workspace/rokit.toml ]]; then
   cd /workspace
   "$ROKIT" install --no-trust-check
+  while IFS= read -r -d "" tool; do patch_tool "$tool"; done < <(find /workspace/.rokit/bin -type f -perm -111 -print0)
 fi
 exec "$@"
