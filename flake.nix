@@ -28,7 +28,7 @@
           image = pkgs.dockerTools.buildLayeredImage {
             name = "localhost/roblo.xd-dev";
             tag = if system == "aarch64-linux" then "arm64" else "x86_64";
-            contents = runtime ++ (with pkgs; [ stylua selene ]);
+            contents = runtime ++ (with pkgs; [ rojo wally stylua selene ]);
             config = {
               WorkingDir = "/workspace";
               Entrypoint = [ "/bin/bash" ];
