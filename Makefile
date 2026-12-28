@@ -17,7 +17,7 @@ help:
 	  'make ci        Run project checks' \
 	  'make stop      Stop the development container'
 run:
-	@$(LOG_CMD) roblo-run podman run --rm -it --name "$(CONTAINER)" -p "$(PORT):$(PORT)" -v "$(CURDIR):/workspace:Z" "$(IMAGE)" -l
+	@$(LOG_CMD) roblo-run podman run --rm -it --name "$(CONTAINER)" -p "127.0.0.1:$(PORT):$(PORT)" -v "$(CURDIR):/workspace:Z" "$(IMAGE)" -l
 shell:
 	@$(LOG_CMD) roblo-shell podman run --rm -it --name "$(CONTAINER)" -v "$(CURDIR):/workspace:Z" "$(IMAGE)" -l
 serve:
