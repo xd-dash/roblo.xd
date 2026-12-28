@@ -31,14 +31,14 @@ run shell:
 	@podman run --rm -it --name "$(CONTAINER)" \
 	  -p "$(PORT):$(PORT)" \
 	  -v "$(CURDIR):/workspace:Z" \
-	  "$(IMAGE)" bash
+	  "$(IMAGE)"
 
 serve:
 	@podman run --rm -it --name "$(CONTAINER)" \
 	  -p "$(PORT):$(PORT)" \
 	  -v "$(CURDIR):/workspace:Z" \
 	  "$(IMAGE)" \
-	  bash -lc 'wally install && rojo serve "$(PROJECT)" --address 0.0.0.0 --port "$(PORT)"'
+	  -lc 'wally install && rojo serve "$(PROJECT)" --address 0.0.0.0 --port "$(PORT)"'
 
 stop:
 	@podman stop "$(CONTAINER)" 2>/dev/null || true
