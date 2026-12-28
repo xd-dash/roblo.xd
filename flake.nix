@@ -1,5 +1,5 @@
 {
-  description = "Portable Roblox development environment for nix.xd Nix-Alpine";
+  description = "Portable Roblox development toolchain image for nix.xd Nix-Alpine";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -10,34 +10,41 @@
     in {
       packages = eachSystem (system:
         let
-          pkgs = import nixpkgs { inherit system; };
-          roblox-tools = pkgs.writeShellApplication {
-            name = "roblox-tools";
-            runtimeInputs = with pkgs; [ bash curl git jq podman ];
-            text = ''
-              export PATH="$HOME/.rokit/bin:$HOME/.local/bin:$PATH"
-              exec "$@"
-            '';
+          pkgs = import nixpkgs {
+            inherit system;
+            config.allowUnfree = false;
           };
-        in {
-          default = roblox-tools;
-          toolchain = roblox-tools;
-        });
 
-      devShells = eachSystem (system:
-        let pkgs = import nixpkgs { inherit system; };
-        in {
-          default = pkgs.mkShell {
-            packages = with pkgs; [ bash curl git jq podman stylua selene ];
-            shellHook = ''
-              export PATH="$HOME/.rokit/bin:$HOME/.local/bin:$PATH"
-              echo "Roblox Nix-Alpine shell: use 'make rokit-install', 'make serve', or 'make ci'"
-            '';
+          runtime = with pkgs; [
+            bashInteractive
+            cacert
+            coreutils
+            curl
+            git
+            jq
+            unzip
+          ];
+
+          image = pkgs.dockerTools.buildLayeredImage {
+            name = "localhost/roblo.xd-dev";
+            tag = if system == "aarch64-linux" then "arm64" else "x86_64";
+            contents = runtime ++ (with pkgs; [ stylua selene ]);
+            config = {
+              WorkingDir = "/workspace";
+              Entrypoint = [ "/bin/bash" ];
+              Env = [
+                "HOME=/workspace"
+                "PATH=/bin:/usr/bin:/workspace/.rokit/bin"
+              ];
+            };
           };
+        in {
+          container = image;
+          default = image;
         });
 
       checks = eachSystem (system: {
-        flake = self.packages.${system}.default;
+        container = self.packages.${system}.container;
       });
     };
 }
