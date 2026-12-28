@@ -21,7 +21,7 @@ run:
 shell:
 	@$(LOG_CMD) roblo-shell podman run --rm -it --name "$(CONTAINER)" -v "$(CURDIR):/workspace:Z" "$(IMAGE)" -l
 serve:
-	@$(LOG_CMD) roblo-serve podman run --rm -it --name "$(CONTAINER)" -p "$(PORT):$(PORT)" -v "$(CURDIR):/workspace:Z" "$(IMAGE)" -lc 'rojo serve "$(PROJECT)" --address 0.0.0.0 --port "$(PORT)"'
+	@$(LOG_CMD) roblo-serve podman run --rm -it --name "$(CONTAINER)" -p "127.0.0.1:$(PORT):$(PORT)" -v "$(CURDIR):/workspace:Z" "$(IMAGE)" -lc 'rojo serve "$(PROJECT)" --address 0.0.0.0 --port "$(PORT)"'
 fmt:
 	@$(LOG_CMD) roblo-fmt podman run --rm -i -v "$(CURDIR):/workspace:Z" "$(IMAGE)" -lc 'stylua src'
 lint:
