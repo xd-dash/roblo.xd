@@ -4,7 +4,7 @@ SHELL := /bin/bash
 IMAGE ?= localhost/roblo.xd-dev:arm64
 CONTAINER ?= roblo-xd
 PORT ?= 34872
-PROJECT ?= default.project.json
+PROJECT ?= default.project.json\nLOG_DIR ?= $(HOME)/.logs/nix.xd
 
 .PHONY: help build run shell serve stop clean
 
